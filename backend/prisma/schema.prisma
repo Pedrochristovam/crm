@@ -1,0 +1,75 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Lead {
+  id           String        @id @default(cuid())
+  nome         String
+  contato      String
+  origem       Origem
+  status       LeadStatus    @default(novo)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  conversation Conversation?
+  messages     Message[]
+
+  @@index([status])
+  @@index([origem])
+}
+
+model Conversation {
+  id        String            @id @default(cuid())
+  leadId    String            @unique
+  lead      Lead              @relation(fields: [leadId], references: [id])
+  modo      ConversationMode  @default(bot)
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+  messages  Message[]
+}
+
+model Message {
+  id              String        @id @default(cuid())
+  leadId          String
+  conversationId  String
+  lead            Lead          @relation(fields: [leadId], references: [id])
+  conversation    Conversation  @relation(fields: [conversationId], references: [id])
+  conteudo        String
+  tipo            MessageType
+  createdAt       DateTime      @default(now())
+  lido            Boolean       @default(false)
+
+  @@index([leadId, createdAt])
+  @@index([conversationId, createdAt])
+}
+
+enum LeadStatus {
+  novo
+  em_atendimento
+  finalizado
+}
+
+enum Origem {
+  whatsapp
+  instagram
+  facebook
+}
+
+enum ConversationMode {
+  bot
+  humano
+}
+
+enum MessageType {
+  cliente
+  atendente
+  bot
+}
