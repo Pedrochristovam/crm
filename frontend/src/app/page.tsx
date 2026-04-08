@@ -1,9 +1,11 @@
 "use client";
 import useSWR from "swr";
+import { useState } from "react";
 import { fetcher } from "@/lib/fetcher";
 import { Lead } from "@/types";
 import { ArrowUpRight, MessageSquare, CheckCircle2, Sparkles, Rocket, MessageCircle, Workflow, FileSpreadsheet, UploadCloud, Download } from "lucide-react";
 import Link from "next/link";
+import UploadSheet from "@/components/UploadSheet";
 
 const statusLabels: Record<Lead["status"], string> = {
   novo: "Novos",
@@ -13,6 +15,7 @@ const statusLabels: Record<Lead["status"], string> = {
 
 export default function DashboardPage() {
   const { data: leads } = useSWR<Lead[]>("/leads", fetcher);
+  const [showUpload, setShowUpload] = useState(false);
 
   const counts = leads?.reduce(
     (acc, lead) => {
@@ -120,13 +123,13 @@ export default function DashboardPage() {
               <div className="text-xs text-gray-500">Performance omnichannel</div>
             </div>
           </Link>
-          <button className="card p-3 hover:shadow-md transition flex items-center gap-3">
+          <button className="card p-3 hover:shadow-md transition flex items-center gap-3" onClick={() => setShowUpload(true)}>
             <div className="h-10 w-10 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center">
               <FileSpreadsheet size={18} />
             </div>
             <div className="text-left">
               <div className="font-semibold text-gray-800">Anexar planilha</div>
-              <div className="text-xs text-gray-500">Importar leads (CSV/XLSX)</div>
+              <div className="text-xs text-gray-500">Importar leads (CSV)</div>
             </div>
           </button>
           <button className="card p-3 hover:shadow-md transition flex items-center gap-3">
@@ -198,6 +201,7 @@ export default function DashboardPage() {
           </div>
         </div>
       </div>
+      {showUpload && <UploadSheet onClose={() => setShowUpload(false)} onImported={() => setShowUpload(false)} />}
     </div>
   );
 }

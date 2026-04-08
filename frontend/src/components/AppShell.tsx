@@ -3,11 +3,14 @@ import Link from "next/link";
 import HeaderBar from "./HeaderBar";
 import { usePathname, useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { useState } from "react";
+import UploadSheet from "./UploadSheet";
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const isAuth = pathname?.startsWith("/login");
+  const [showUpload, setShowUpload] = useState(false);
 
   if (isAuth) {
     return <>{children}</>;
@@ -36,6 +39,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <Link href="/leads" className="w-full inline-flex justify-center btn-primary">
             Nova campanha
           </Link>
+          <button
+            onClick={() => setShowUpload(true)}
+            className="w-full inline-flex justify-center btn-ghost border border-gray-200"
+          >
+            Anexar planilha
+          </button>
           <div className="text-sm text-gray-500 flex items-center gap-2">
             <span className="h-2 w-2 rounded-full bg-gray-400"></span>
             Central de ajuda
@@ -46,6 +55,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <HeaderBar />
         {children}
       </main>
+      {showUpload && <UploadSheet onClose={() => setShowUpload(false)} onImported={() => setShowUpload(false)} />}
     </div>
   );
 }
